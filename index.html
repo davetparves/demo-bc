@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Rellbet — Neo UI</title>
+<style>
+  :root{
+    --bg:#0b0f1a;
+    --panel:#111827;
+    --panel-2:#0f172a;
+    --text:#e5e7eb;
+    --muted:#8b95a7;
+    --brand:#16f58b;
+    --brand-2:#22d3ee;
+    --danger:#ef4444;
+    --shadow: 0 8px 30px rgba(0,0,0,.45);
+    --round:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:
+      radial-gradient(1000px 600px at 90% -10%, rgba(34,211,238,.08), transparent 60%),
+      radial-gradient(900px 600px at -10% 110%, rgba(22,245,139,.06), transparent 60%),
+      var(--bg);
+    color:var(--text); font:500 15px/1.5 ui-sans-serif,system-ui,Segoe UI,Roboto,Inter,Arial;
+    letter-spacing:.2px; -webkit-font-smoothing:antialiased;
+    display:flex; flex-direction:column; min-height:100vh;
+  }
+
+  /* ===== Top App Bar ===== */
+  .appbar{
+    position:sticky; top:0; z-index:20;
+    backdrop-filter: saturate(140%) blur(10px);
+    background: linear-gradient(180deg, rgba(17,24,39,.72), rgba(17,24,39,.50));
+    border-bottom:1px solid rgba(255,255,255,.06);
+    padding:10px 14px; display:flex; align-items:center; gap:10px;
+  }
+  .logo{display:flex; align-items:center; gap:10px;font-weight:800}
+  .logo-badge{
+    width:34px;height:34px;border-radius:12px;
+    display:grid;place-items:center;
+    background: radial-gradient(circle at 30% 30%, #1cff90, #07b770 70%);
+    box-shadow:0 8px 24px rgba(22,245,139,.35), inset 0 0 14px rgba(0,0,0,.35);
+    color:#001e11; font-weight:900;
+  }
+  .spacer{flex:1}
+  .btn{border:0; padding:8px 12px; border-radius:12px; font-weight:600; cursor:pointer; transition:.25s}
+  .btn-ghost{background:#0b1222; color:var(--text); border:1px solid rgba(255,255,255,.06)}
+  .btn-primary{
+    background:linear-gradient(135deg, var(--brand), #12a26f);
+    color:#02150c; box-shadow:0 8px 20px rgba(22,245,139,.3);
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn-primary:hover{box-shadow:0 10px 26px rgba(22,245,139,.42)}
+
+  /* ===== Main ===== */
+  main{flex:1; padding:14px; padding-bottom:110px;}
+  section.view{display:none; animation:.35s ease both fadeUp}
+  section.view.active{display:block}
+  @keyframes fadeUp{
+    from{opacity:0; transform:translateY(10px)}
+    to{opacity:1; transform:translateY(0)}
+  }
+
+  /* ===== Generic UI ===== */
+  .panel{
+    background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.00));
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:var(--round);
+    box-shadow: var(--shadow);
+  }
+  .hero{
+    display:flex; gap:16px; padding:16px; align-items:center;
+  }
+  .hero-img{
+    width:88px;height:88px;border-radius:18px; flex:none;
+    background:radial-gradient(circle at 30% 30%, #ffd29e, #f59e0b 60%);
+    box-shadow: inset 0 0 18px rgba(0,0,0,.35);
+  }
+  .hero h3{margin:0 0 6px;font-size:18px}
+  .hero p{margin:0;color:var(--muted); font-weight:500}
+  .hero .cta{margin-left:auto}
+
+  .chips{display:flex; gap:10px; overflow:auto; padding:8px 2px}
+  .chip{
+    display:flex; align-items:center; gap:6px;
+    background:#0c1426; border:1px solid rgba(255,255,255,.06);
+    padding:8px 12px; border-radius:999px; white-space:nowrap; font-weight:600;
+  }
+  .chip i{width:18px;height:18px; display:inline-block; background:radial-gradient(circle at 30% 30%, var(--brand), #0ea371 70%); border-radius:6px}
+
+  .search{
+    display:flex; gap:10px; align-items:center; padding:12px 14px; margin:10px 0 14px;
+    background:#0c1426; border:1px solid rgba(255,255,255,.06); border-radius:14px;
+  }
+  .search input{
+    flex:1; background:transparent; border:0; color:var(--text); outline:none; font-size:15px;
+  }
+  .section-title{display:flex; align-items:center; justify-content:space-between; margin:16px 2px 10px}
+  .section-title h4{margin:0; font-size:16px; letter-spacing:.2px}
+  .filters{display:flex; gap:8px}
+  .btn-mini{
+    border:1px solid rgba(255,255,255,.08); background:#0c1426; color:var(--text);
+    padding:6px 10px; border-radius:10px; font-size:13px; font-weight:600; cursor:pointer;
+  }
+
+  .grid{
+    display:grid; gap:12px;
+    grid-template-columns:repeat(3, 1fr);
+  }
+  @media (min-width:420px){ .grid{grid-template-columns:repeat(4, 1fr)} }
+  .card{
+    background:linear-gradient(180deg,#0e1629, #0b1222);
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:14px; overflow:hidden; box-shadow:var(--shadow);
+  }
+  .game-thumb{
+    aspect-ratio: 3/4; display:grid; place-items:center;
+    background: radial-gradient(120px 160px at 50% 40%, rgba(34,211,238,.15), transparent 70%),
+                radial-gradient(140px 200px at 50% 120%, rgba(22,245,139,.14), transparent 70%),
+                #0a1426;
+  }
+  .rocket{ width:64px; height:64px; }
+  .meta{padding:10px 12px; display:flex; align-items:center; justify-content:space-between}
+  .meta .live{display:flex; align-items:center; gap:6px; color:#a7f3d0; font-size:13px}
+  .dot{width:8px;height:8px;border-radius:50%; background:#22c55e; box-shadow:0 0 10px #22c55e}
+
+  /* ===== Bottom Nav ===== */
+  .bottom-nav{
+    position:fixed; left:12px; right:12px; bottom:12px; z-index:30;
+    background: rgba(13,17,28,.7);
+    border:1px solid rgba(255,255,255,.08);
+    backdrop-filter: blur(12px) saturate(140%);
+    border-radius:20px; padding:8px; box-shadow: var(--shadow);
+  }
+  .tabs{display:flex; align-items:center; justify-content:space-between; position:relative}
+  .tab{
+    position:relative; z-index:1;
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    flex:1; padding:10px 6px; border-radius:14px; cursor:pointer; user-select:none;
+    color:var(--muted); font-weight:700; transition:.25s;
+  }
+  .tab svg{width:22px;height:22px; opacity:.9; transition:.25s transform}
+  .tab.active{color:#04140c}
+  .tab:hover{transform:translateY(-2px)}
+  .tab.active svg{transform:translateY(-1px) scale(1.06)}
+  .pill{
+    position:absolute; top:4px; bottom:4px; width:20%;
+    background:linear-gradient(135deg, var(--brand), #0ea371);
+    border-radius:16px; box-shadow:0 10px 28px rgba(22,245,139,.35);
+    transition: transform .28s cubic-bezier(.22,.8,.24,1);
+    transform: translateX(0%);
+  }
+  .tab-label{font-size:12px}
+
+  /* helper spacing for demo headers */
+  .mt{margin-top:16px}
+</style>
+</head>
+<body>
+
+  <!-- ===== App Bar ===== -->
+  <div class="appbar">
+    <div class="logo">
+      <div class="logo-badge">b</div>
+      <div>Rellbet</div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn btn-ghost">Log in</button>
+    <button class="btn btn-primary">Registration</button>
+  </div>
+
+  <!-- ===== Views ===== -->
+  <main id="views">
+
+    <!-- Home -->
+    <section class="view active" data-view="home">
+      <div class="panel hero">
+        <div>
+          <span style="display:inline-block;padding:4px 10px;border-radius:999px;background:#0c1426;border:1px solid rgba(255,255,255,.08);font-weight:700;color:#9bdabf">Stay Untamed</span>
+          <h3>Registration Now & Unlock</h3>
+          <p>Up to $10,000 in Casino or Sports!</p>
+        </div>
+        <div class="hero-img"></div>
+        <button class="btn btn-primary cta">Join Now</button>
+      </div>
+
+      <div class="section-title mt">
+        <h4>Recent Big Wins</h4>
+        <div class="filters">
+          <button class="btn-mini">All</button>
+          <button class="btn-mini">⟵</button>
+          <button class="btn-mini">⟶</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <!-- sample cards -->
+        <div class="card">
+          <div class="game-thumb">
+            <!-- rocket icon -->
+            <svg class="rocket" viewBox="0 0 64 64" fill="none">
+              <path d="M32 6c8 6 12 18 12 26 0 10-5 19-12 26-7-7-12-16-12-26 0-8 4-20 12-26Z" fill="url(#g1)"/>
+              <circle cx="32" cy="26" r="6" fill="#0ea5e9"/>
+              <path d="M22 44l10 6 10-6-10 14-10-14Z" fill="#22c55e"/>
+              <defs>
+                <linearGradient id="g1" x1="20" y1="8" x2="44" y2="56" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#16f58b"/><stop offset="1" stop-color="#0ea371"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="meta">
+            <div class="live"><span class="dot"></span> 2,110 Playing</div>
+            <strong>$154.2k</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="game-thumb">
+            <svg class="rocket" viewBox="0 0 64 64" fill="none">
+              <path d="M32 6c8 6 12 18 12 26 0 10-5 19-12 26-7-7-12-16-12-26 0-8 4-20 12-26Z" fill="url(#g2)"/>
+              <circle cx="32" cy="26" r="6" fill="#0ea5e9"/>
+              <path d="M22 44l10 6 10-6-10 14-10-14Z" fill="#22c55e"/>
+              <defs>
+                <linearGradient id="g2" x1="20" y1="8" x2="44" y2="56" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#22d3ee"/><stop offset="1" stop-color="#0ea5a5"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="meta">
+            <div class="live"><span class="dot"></span> 3,410 Playing</div>
+            <strong>$154.2k</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="game-thumb">
+            <svg class="rocket" viewBox="0 0 64 64" fill="none">
+              <path d="M32 6c8 6 12 18 12 26 0 10-5 19-12 26-7-7-12-16-12-26 0-8 4-20 12-26Z" fill="url(#g3)"/>
+              <circle cx="32" cy="26" r="6" fill="#0ea5e9"/>
+              <path d="M22 44l10 6 10-6-10 14-10-14Z" fill="#22c55e"/>
+              <defs>
+                <linearGradient id="g3" x1="20" y1="8" x2="44" y2="56" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#a3e635"/><stop offset="1" stop-color="#16a34a"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="meta">
+            <div class="live"><span class="dot"></span> 1,110 Playing</div>
+            <strong>$154.2k</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title mt"><h4>Hot Games</h4><div class="filters"><button class="btn-mini">All</button><button class="btn-mini">⟵</button><button class="btn-mini">⟶</button></div></div>
+      <div class="grid">
+        <!-- reuse 6 cards -->
+        <template id="cardTemplate"></template>
+      </div>
+
+      <div class="section-title mt"><h4>Slots</h4><div class="filters"><button class="btn-mini">All</button><button class="btn-mini">⟵</button><button class="btn-mini">⟶</button></div></div>
+      <div class="grid"></div>
+    </section>
+
+    <!-- Casino -->
+    <section class="view" data-view="casino">
+      <div class="chips">
+        <div class="chip"><i></i> Lobby</div>
+        <div class="chip"><i></i> Hot Game</div>
+        <div class="chip"><i></i> New Release</div>
+      </div>
+
+      <div class="panel hero">
+        <div>
+          <span style="display:inline-block;padding:4px 10px;border-radius:999px;background:#0c1426;border:1px solid rgba(255,255,255,.08);font-weight:700;color:#9bdabf">Stay Untamed</span>
+          <h3>Registration Now & Unlock</h3>
+          <p>Up to $10,000 in Casino or Sports!</p>
+        </div>
+        <div class="hero-img"></div>
+        <button class="btn btn-primary cta">Join Now</button>
+      </div>
+
+      <div class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 21l-4.2-4.2M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="rgba(255,255,255,.6)" stroke-width="2" stroke-linecap="round"/></svg>
+        <input placeholder="Search Games" />
+      </div>
+
+      <div class="section-title"><h4>Hot Games</h4><div class="filters"><button class="btn-mini">All</button><button class="btn-mini">⟵</button><button class="btn-mini">⟶</button></div></div>
+      <div class="grid" id="casinoGrid"></div>
+      <div class="section-title mt"><h4>Slots</h4><div class="filters"><button class="btn-mini">All</button><button class="btn-mini">⟵</button><button class="btn-mini">⟶</button></div></div>
+      <div class="grid" id="casinoSlots"></div>
+    </section>
+
+    <!-- Explore -->
+    <section class="view" data-view="explore">
+      <div class="search">
+        <div style="display:flex;gap:8px;align-items:center;background:#081120;border:1px solid rgba(255,255,255,.06);padding:6px 10px;border-radius:10px">
+          <span>Casino ▾</span>
+        </div>
+        <input placeholder="Search Games" />
+      </div>
+      <div class="search">
+        <div style="display:flex;gap:8px;align-items:center;background:#081120;border:1px solid rgba(255,255,255,.06);padding:6px 10px;border-radius:10px">
+          <span>Providers ▾</span>
+        </div>
+        <input placeholder="Search Provider" />
+      </div>
+
+      <div class="grid" id="exploreGrid"></div>
+    </section>
+
+    <!-- Sport -->
+    <section class="view" data-view="sport">
+      <div class="chips">
+        <div class="chip"><i></i> Lobby</div>
+        <div class="chip"><i></i> Live</div>
+        <div class="chip"><i></i> My Bets</div>
+        <div class="chip"><i></i> Favorites</div>
+        <div class="chip"><i></i> Starting</div>
+      </div>
+
+      <div class="panel hero">
+        <div>
+          <span style="display:inline-block;padding:4px 10px;border-radius:999px;background:#0c1426;border:1px solid rgba(255,255,255,.08);font-weight:700;color:#9bdabf">Stay Untamed</span>
+          <h3>Registration Now & Unlock</h3>
+          <p>Up to $10,000 in Casino or Sports!</p>
+        </div>
+        <div class="hero-img"></div>
+        <button class="btn btn-primary cta">Join Now</button>
+      </div>
+
+      <div class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 21l-4.2-4.2M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="rgba(255,255,255,.6)" stroke-width="2" stroke-linecap="round"/></svg>
+        <input placeholder="Search Games" />
+      </div>
+
+      <div class="section-title"><h4>Top-Events</h4><div class="filters"><button class="btn-mini">All</button><button class="btn-mini">⟵</button><button class="btn-mini">⟶</button></div></div>
+
+      <div class="panel" style="padding:14px; display:flex; gap:12px; align-items:center">
+        <div style="display:inline-block;padding:4px 10px;border-radius:999px;background:#0c1426;border:1px solid rgba(255,255,255,.08);font-weight:700;color:#9bdabf">Stay Untamed</div>
+        <div style="flex:1">
+          <div style="font-weight:800">Asia Cup 2025</div>
+          <div style="color:var(--muted);font-weight:600">Up to $10,000 in Casino or Sports!</div>
+        </div>
+        <div class="hero-img" style="width:72px;height:72px"></div>
+      </div>
+
+      <div class="section-title mt"><h4>Top-Live</h4><div class="filters"><button class="btn-mini">All</button><button class="btn-mini">⟵</button><button class="btn-mini">⟶</button></div></div>
+      <div class="grid" id="sportGrid"></div>
+    </section>
+
+    <!-- Menu -->
+    <section class="view" data-view="menu">
+      <div class="panel" style="padding:16px">
+        <h3 style="margin:0 0 10px">Menu</h3>
+        <p style="color:var(--muted)">Placeholders for Settings, Profile, Wallet, Support, etc.</p>
+      </div>
+      <div class="grid" id="menuGrid"></div>
+    </section>
+  </main>
+
+  <!-- ===== Bottom Navigation ===== -->
+  <nav class="bottom-nav">
+    <div class="tabs" id="tabs">
+      <div class="pill" id="pill"></div>
+
+      <div class="tab active" data-target="home" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-10.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="tab-label">Home</div>
+      </div>
+
+      <div class="tab" data-target="casino">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M8 3h8M6 7v14m12-14v14M9 11h6m-6 4h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <div class="tab-label">Casino</div>
+      </div>
+
+      <div class="tab" data-target="explore">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M11 6a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm10 15-4.5-4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <div class="tab-label">Explore</div>
+      </div>
+
+      <div class="tab" data-target="sport">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5C6 11 9 11 12 9m8.5 5.5c-2.5-1.5-5.5-1.5-8.5 0M9 21c3-1.5 6-1.5 9 0M6 3c3 1.5 6 1.5 9 0" stroke="currentColor" stroke-width="1.2" opacity=".9"/></svg>
+        <div class="tab-label">Sport</div>
+      </div>
+
+      <div class="tab" data-target="menu">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <div class="tab-label">Menu</div>
+      </div>
+    </div>
+  </nav>
+
+<script>
+  // ===== Dummy repeaters to fill grids nicely
+  function makeCardHTML() {
+    return `
+      <div class="card">
+        <div class="game-thumb">
+          <svg class="rocket" viewBox="0 0 64 64" fill="none">
+            <path d="M32 6c8 6 12 18 12 26 0 10-5 19-12 26-7-7-12-16-12-26 0-8 4-20 12-26Z" fill="url(#gg1)"/>
+            <circle cx="32" cy="26" r="6" fill="#0ea5e9"/>
+            <path d="M22 44l10 6 10-6-10 14-10-14Z" fill="#22c55e"/>
+            <defs>
+              <linearGradient id="gg1" x1="20" y1="8" x2="44" y2="56" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#16f58b"/><stop offset="1" stop-color="#0ea371"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="meta">
+          <div class="live"><span class="dot"></span> ${Math.floor(800+Math.random()*3500)} Playing</div>
+          <strong>$${(120+Math.random()*60).toFixed(1)}k</strong>
+        </div>
+      </div>`;
+  }
+  const fill = (id,count=8)=>{ const el=document.getElementById(id); if(!el) return; el.innerHTML = Array.from({length:count}).map(makeCardHTML).join(''); }
+  fill('casinoGrid',8); fill('casinoSlots',8); fill('exploreGrid',9); fill('sportGrid',8); fill('menuGrid',6);
+
+  // ===== Tab logic with animated pill =====
+  const tabs = Array.from(document.querySelectorAll('.tab'));
+  const pill = document.getElementById('pill');
+  const views = Array.from(document.querySelectorAll('.view'));
+
+  function setActive(target){
+    // update tabs
+    tabs.forEach((t,i)=>{
+      const on = t.dataset.target===target;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true':'false');
+      if(on){
+        // move pill
+        const idx = i; pill.style.transform = `translateX(${idx*100}%)`;
+      }
+    });
+    // update sections
+    views.forEach(v=>v.classList.toggle('active', v.dataset.view===target));
+    // hash for deep-link
+    location.hash = target;
+  }
+
+  tabs.forEach(t=>{
+    t.addEventListener('click', ()=>{
+      setActive(t.dataset.target);
+    });
+  });
+
+  // load from hash if present
+  const initial = location.hash?.replace('#','') || 'home';
+  setActive(initial);
+
+  // small bounce on active tab
+  const obs = new MutationObserver(()=>{
+    const active = document.querySelector('.tab.active svg');
+    if(!active) return;
+    active.animate([
+      { transform: 'translateY(-1px) scale(1.06)' },
+      { transform: 'translateY(-6px) scale(1.12)' },
+      { transform: 'translateY(-1px) scale(1.06)' },
+    ], { duration: 320, easing:'cubic-bezier(.22,.8,.24,1)'});
+  });
+  obs.observe(document.getElementById('tabs'), { attributes:true, subtree:true, attributeFilter:['class'] });
+</script>
+</body>
+</html>
